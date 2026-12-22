@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f172a"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#334155" stroke-width="8"/>
+  <!-- Collecteur horizontal -->
+  <rect x="64" y="290" width="384" height="110" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="14"/>
+  <!-- Piquage oblique -->
+  <path d="M210 290 L285 110 L375 138 L300 290 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Courbe de gueule de loup -->
+  <path d="M210 290 Q255 255 300 290" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round"/>
+  <!-- Label DN -->
+  <text x="256" y="458" font-family="monospace" font-weight="bold" font-size="44" fill="#e2e8f0" text-anchor="middle">TUYAUTERIE 3D</text>
+</svg>
