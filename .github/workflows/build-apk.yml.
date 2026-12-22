@@ -1,0 +1,42 @@
+name: build-apk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Copier l'app web dans le projet Android
+        run: |
+          mkdir -p android-apk/app/src/main/assets/www
+          cp index.html styles.css manifest.json sw.js android-apk/app/src/main/assets/www/
+          cp -r icons js vendor android-apk/app/src/main/assets/www/
+
+      - name: Compiler l'APK
+        working-directory: android-apk
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TuyauteriePro3D-apk
+          path: android-apk/app/build/outputs/apk/debug/*.apk
