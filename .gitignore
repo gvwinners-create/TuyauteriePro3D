@@ -1,0 +1,6 @@
+android-apk/.gradle/
+android-apk/build/
+android-apk/app/build/
+android-apk/app/src/main/assets/www/
+android-apk/local.properties
+dist/

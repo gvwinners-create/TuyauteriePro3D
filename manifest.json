@@ -1,0 +1,31 @@
+{
+  "name": "Tuyauterie Pro 3D — Piquage, Baïonnette & Abaque EN/ISO",
+  "short_name": "Tuyauterie 3D",
+  "description": "Calcul et développement de piquages (droit, oblique, excentré), baïonnettes 2D/3D, vue 3D interactive et abaque des diamètres EN/ISO (DN).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

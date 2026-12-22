@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Tuyauterie Pro 3D — Piquage, Baïonnette &amp; Abaque EN/ISO</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="Logo" class="brand-logo">
+        <div>
+          <div class="brand-title">Tuyauterie Pro 3D</div>
+          <div class="brand-sub">Norme EN 10220 / EN 10253 (DN)</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="offline-badge" class="badge-offline">Hors-ligne prêt</span>
+        <button id="btn-install-pwa" class="btn btn-primary btn-sm hidden" type="button">Installer</button>
+      </div>
+    </header>
+
+    <!-- Primary Module Navigation -->
+    <nav class="main-nav" aria-label="Modules principaux">
+      <button class="nav-btn active" data-module="piquage" type="button">Piquage</button>
+      <button class="nav-btn" data-module="bayonnette" type="button">Baïonnette</button>
+      <button class="nav-btn" data-module="abaque" type="button">Abaque DN</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- Mobile Sub-navigation (Params / 3D / 2D) -->
+      <div id="mobile-sub-nav" class="sub-nav">
+        <button class="sub-btn active" data-sub="params" type="button">Réglages &amp; Cotes</button>
+        <button class="sub-btn" data-sub="3d" type="button">Vue 3D</button>
+        <button class="sub-btn" data-sub="2d" type="button">Développé 2D</button>
+      </div>
+
+      <!-- WORKSPACE : PIQUAGE & BAYONNETTE -->
+      <div id="workspace-grid" class="workspace-grid" data-mobile-view="params">
+        <!-- LEFT COLUMN : PARAMETERS & TABLES -->
+        <div class="panel-col pane-params">
+          <!-- SECTION PIQUAGE -->
+          <section id="panel-piquage" class="panel-col">
+            <div class="card">
+              <h2 class="card-title">
+                <span>1. Tubes EN / ISO</span>
+                <button id="btn-open-abaque-piq" class="btn btn-sm btn-blue" type="button">Abaque DN</button>
+              </h2>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="piq-header-dn">Collecteur (DN)</label>
+                  <select id="piq-header-dn"></select>
+                </div>
+                <div class="form-field">
+                  <label for="piq-header-series">Épaisseur Collecteur</label>
+                  <select id="piq-header-series"></select>
+                </div>
+                <div class="form-field full">
+                  <div id="piq-header-summary" class="pipe-summary"></div>
+                </div>
+
+                <div class="form-field">
+                  <label for="piq-branch-dn">Piquage (DN)</label>
+                  <select id="piq-branch-dn"></select>
+                </div>
+                <div class="form-field">
+                  <label for="piq-branch-series">Épaisseur Piquage</label>
+                  <select id="piq-branch-series"></select>
+                </div>
+                <div class="form-field full">
+                  <div id="piq-branch-summary" class="pipe-summary"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">2. Géométrie du piquage</h2>
+              <div id="piq-warn" class="alert-warn hidden"></div>
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label for="piq-angle">Angle d'inclinaison α (°) — 90° = Piquage droit</label>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="piq-angle-range" type="range" min="15" max="90" step="1" value="90" style="flex:1">
+                    <input id="piq-angle" type="number" min="15" max="90" step="0.5" value="90" style="width:88px">
+                  </div>
+                  <div class="chip-row" style="margin-top:4px;">
+                    <button class="chip-btn" data-piq-angle="90" type="button">90° Droit</button>
+                    <button class="chip-btn" data-piq-angle="60" type="button">60°</button>
+                    <button class="chip-btn" data-piq-angle="45" type="button">45°</button>
+                    <button class="chip-btn" data-piq-angle="30" type="button">30°</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="piq-ecc">Excentrement d (mm)</label>
+                  <div style="display:flex; gap:6px;">
+                    <input id="piq-ecc" type="number" step="1" value="0">
+                    <button id="btn-piq-center" class="btn btn-sm" type="button" title="Centrer">0</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="piq-numgen">Génératrices</label>
+                  <select id="piq-numgen">
+                    <option value="8">8 divisions (45°)</option>
+                    <option value="12" selected>12 divisions (30°)</option>
+                    <option value="16">16 divisions (22.5°)</option>
+                    <option value="24">24 divisions (15°)</option>
+                    <option value="36">36 divisions (10°)</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="piq-fiber">Fibre tracée (Piquage)</label>
+                  <select id="piq-fiber">
+                    <option value="inner" selected>Ø Intérieur (ajusté)</option>
+                    <option value="neutral">Fibre neutre</option>
+                    <option value="outer">Ø Extérieur</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="piq-surface">Pose sur collecteur</label>
+                  <select id="piq-surface">
+                    <option value="outer" selected>Posé (Ø ext. collecteur)</option>
+                    <option value="inner">Pénétrant (Ø int. collecteur)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">3. Relevé des génératrices</h2>
+              <div id="piq-kpis" class="kpi-grid" style="margin-bottom:10px;"></div>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Gén.</th>
+                      <th>Arc (mm)</th>
+                      <th>Entaille (mm)</th>
+                      <th>Base (mm)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="piq-gen-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION BAYONNETTE -->
+          <section id="panel-bayonnette" class="panel-col hidden">
+            <div class="card">
+              <h2 class="card-title">
+                <span>1. Tuyau &amp; Coude EN 10253</span>
+                <button id="btn-open-abaque-bay" class="btn btn-sm btn-blue" type="button">Abaque DN</button>
+              </h2>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="bay-dn">Diamètre (DN)</label>
+                  <select id="bay-dn"></select>
+                </div>
+                <div class="form-field">
+                  <label for="bay-series">Épaisseur</label>
+                  <select id="bay-series"></select>
+                </div>
+                <div class="form-field">
+                  <label for="bay-elbow-type">Type de coude</label>
+                  <select id="bay-elbow-type">
+                    <option value="3D" selected>3D (Courant EN 10253)</option>
+                    <option value="2D">2D (Rayon court)</option>
+                    <option value="5D">5D (Grand rayon)</option>
+                    <option value="custom">Rayon libre (mm)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="bay-radius">Rayon cintrage R (mm)</label>
+                  <input id="bay-radius" type="number" min="10" step="1" value="114">
+                </div>
+                <div class="form-field full">
+                  <div id="bay-pipe-summary" class="pipe-summary"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">2. Déports &amp; Mode de calcul</h2>
+              <div id="bay-warn" class="alert-warn hidden"></div>
+              <div class="form-grid">
+                <div class="form-field full">
+                  <label for="bay-mode">Méthode</label>
+                  <select id="bay-mode">
+                    <option value="angle" selected>Angle des coudes imposé (β)</option>
+                    <option value="advance">Avancement longitudinal imposé (A)</option>
+                    <option value="butt2">2 coudes bout à bout parallèles (1 soudure, sans tube)</option>
+                    <option value="butt90">Coude 90° + coude coupé bout à bout (1 soudure)</option>
+                  </select>
+                </div>
+
+                <div id="bay-butt90-wrap" class="form-field full hidden">
+                  <div class="form-grid">
+                    <div class="form-field full">
+                      <label for="bay-butt90-order">Ordre &amp; orientation des coudes</label>
+                      <select id="bay-butt90-order">
+                        <option value="cutH_90V" selected>Coude coupé (β) horizontal → Coude 90° vertical</option>
+                        <option value="90V_cut">Coude 90° vertical → Coude coupé (β) pivoté 3D</option>
+                      </select>
+                    </div>
+                    <div id="bay-butt90-side-wrap" class="form-field">
+                      <label for="bay-butt90-side">Sens coude horizontal</label>
+                      <select id="bay-butt90-side">
+                        <option value="1" selected>Côté +Y</option>
+                        <option value="-1">Côté -Y</option>
+                      </select>
+                    </div>
+                    <div id="bay-butt90-vert-wrap" class="form-field">
+                      <label for="bay-butt90-vert">Sens coude 90° vertical</label>
+                      <select id="bay-butt90-vert">
+                        <option value="1" selected>Vers le haut (+Z)</option>
+                        <option value="-1">Vers le bas (-Z)</option>
+                      </select>
+                    </div>
+                    <div id="bay-butt90-twist-wrap" class="form-field full hidden">
+                      <label for="bay-butt90-twist">Rotation 3D du 2e coude φ (°) — Coude 90° vertical</label>
+                      <div style="display:flex; gap:8px; align-items:center;">
+                        <input id="bay-butt90-twist" type="number" min="-180" max="180" step="5" value="90" style="width:96px">
+                        <div class="chip-row" style="flex:1;">
+                          <button class="chip-btn" data-bay-twist="90" type="button">90° Côté</button>
+                          <button class="chip-btn" data-bay-twist="-90" type="button">-90° Côté</button>
+                          <button class="chip-btn" data-bay-twist="0" type="button">0° En S</button>
+                          <button class="chip-btn" data-bay-twist="180" type="button">180° Retour</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-field full">
+                      <label for="bay-butt90-target">Donnée connue pour le coude coupé</label>
+                      <select id="bay-butt90-target">
+                        <option value="elbowAngle" selected>Angle du coude coupé β (°)</option>
+                        <option value="offsetY">Déport latéral ΔY (mm)</option>
+                      </select>
+                    </div>
+                    <div id="bay-butt90-exit-wrap" class="form-field full hidden">
+                      <label for="bay-butt90-exit">Pente de sortie par rapport à l'horizontale (°)</label>
+                      <div style="display:flex; gap:8px; align-items:center;">
+                        <input id="bay-butt90-exit" type="number" min="0" max="89" step="1" value="45" style="width:100px">
+                        <div class="chip-row" style="flex:1;">
+                          <button class="chip-btn" data-bay-exit="0" type="button">0° Horiz.</button>
+                          <button class="chip-btn" data-bay-exit="30" type="button">30°</button>
+                          <button class="chip-btn" data-bay-exit="45" type="button">45°</button>
+                          <button class="chip-btn" data-bay-exit="60" type="button">60°</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="bay-offset-y-wrap" class="form-field">
+                  <label for="bay-offset-y">Déport Horizontal ΔY (mm)</label>
+                  <input id="bay-offset-y" type="number" step="1" value="350">
+                </div>
+                <div id="bay-offset-z-wrap" class="form-field">
+                  <label for="bay-offset-z">Déport Vertical ΔZ (mm, 0=2D)</label>
+                  <input id="bay-offset-z" type="number" step="1" value="0">
+                </div>
+
+                <div id="bay-angle-wrap" class="form-field full">
+                  <label for="bay-angle">Angle coudes β (°)</label>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="bay-angle" type="number" min="5" max="90" step="0.5" value="45" style="width:100px">
+                    <div class="chip-row" style="flex:1;">
+                      <button class="chip-btn" data-bay-angle="30" type="button">30°</button>
+                      <button class="chip-btn" data-bay-angle="45" type="button">45°</button>
+                      <button class="chip-btn" data-bay-angle="60" type="button">60°</button>
+                      <button class="chip-btn" data-bay-angle="90" type="button">90°</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="bay-advance-wrap" class="form-field full hidden">
+                  <label for="bay-advance">Avancement longitudinal A (mm)</label>
+                  <input id="bay-advance" type="number" min="10" step="5" value="400">
+                </div>
+
+                <div class="form-field">
+                  <label for="bay-gap">Jeu soudure / joint (mm)</label>
+                  <input id="bay-gap" type="number" min="0" max="10" step="0.5" value="2">
+                </div>
+                <div class="form-field" style="justify-content:flex-end;">
+                  <button id="btn-bay-2d-reset" class="btn btn-sm" type="button">Remettre ΔZ = 0 (2D)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">3. Cotes de débit atelier</h2>
+              <div id="bay-kpis" class="kpi-grid"></div>
+              <div id="bay-cut-card" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--card-border);">
+                <div style="font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; margin-bottom:6px;" id="bay-cut-title">
+                  Traçage coupe coude 90° à β
+                </div>
+                <div id="bay-cut-kpis" class="kpi-grid"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN : 3D VIEWPORT + 2D DEVELOPMENT -->
+        <div class="visual-col">
+          <div class="card viewer-card pane-3d">
+            <div class="viewer-toolbar">
+              <div class="chip-row">
+                <button class="chip-btn" data-cam="iso" type="button">Iso</button>
+                <button class="chip-btn" data-cam="front" type="button">Face</button>
+                <button class="chip-btn" data-cam="top" type="button">Dessus</button>
+                <button class="chip-btn" data-cam="side" type="button">Côté</button>
+              </div>
+              <div class="chip-row">
+                <button id="btn-toggle-xray" class="chip-btn" type="button">Transparence</button>
+                <button id="btn-toggle-wire" class="chip-btn" type="button">Filaire</button>
+                <button id="btn-toggle-axes" class="chip-btn active" type="button">Axes</button>
+              </div>
+            </div>
+            <div id="viewer3d-container" class="viewer-canvas-wrap">
+              <div class="viewer-hint">1 doigt: tourner • 2 doigts: zoom/déplacer</div>
+            </div>
+          </div>
+
+          <div class="card pane-2d">
+            <h2 class="card-title">
+              <span id="pattern-2d-title">Développé 2D à plat</span>
+              <div id="piq-2d-actions" class="chip-row">
+                <button class="chip-btn active" data-piq-2d="branch" type="button">Tube Piquage</button>
+                <button class="chip-btn" data-piq-2d="header" type="button">Trou Collecteur</button>
+                <button id="btn-export-svg" class="btn btn-primary btn-sm" type="button">SVG 1:1</button>
+                <button id="btn-print-1to1" class="btn btn-sm" type="button">Imprimer 1:1</button>
+              </div>
+            </h2>
+            <div id="pattern2d-container" class="pattern-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE ABAQUE EN / ISO -->
+      <section id="panel-abaque" class="abaque-page hidden">
+        <div class="card">
+          <h2 class="card-title">
+            <span>Abaque des diamètres EN 10220 / EN 10253 (DN)</span>
+            <input id="abaque-search" type="text" placeholder="Filtrer DN ou Ø (ex: 150, 168)..." style="max-width:240px; min-height:34px;">
+          </h2>
+          <div class="table-scroll abaque-table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>DN</th>
+                  <th>Pouce éq.</th>
+                  <th>Ø Ext (mm)</th>
+                  <th>Ép. Fine</th>
+                  <th>Ép. Std</th>
+                  <th>Ép. Forte</th>
+                  <th>Ø Int Std</th>
+                  <th>Circ. (mm)</th>
+                  <th>Poids Std (kg/m)</th>
+                  <th>Coude 2D</th>
+                  <th>Coude 3D</th>
+                  <th>Coude 5D</th>
+                  <th>Envoyer vers</th>
+                </tr>
+              </thead>
+              <tbody id="abaque-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Zone invisible dédiée à l'impression 1:1 -->
+  <div id="print-area" class="hidden"></div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script src="./js/abaque-en.js"></script>
+  <script src="./js/piping-math.js"></script>
+  <script src="./js/pattern2d.js"></script>
+  <script src="./js/viewer3d.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
